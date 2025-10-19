@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+ Copyright (c) 2020 SAP SE or an SAP affiliate company. All rights reserved.
+-->
+<beans xmlns="http://www.springframework.org/schema/beans"
+	xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+	xmlns:aop="http://www.springframework.org/schema/aop"
+	xmlns:util="http://www.springframework.org/schema/util"
+	xsi:schemaLocation="http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
+		http://www.springframework.org/schema/aop http://www.springframework.org/schema/aop/spring-aop.xsd
+		http://www.springframework.org/schema/util http://www.springframework.org/schema/util/spring-util.xsd">
+
+	<!--
+	The hybris platform provides one single Spring application context for beans located at the jalo layer.
+	Each extension can add beans to this context by specifying them at this configuration file.
+	 
+	You can use and/or redefine beans defined at configuration files of other extensions as well as
+	adding new one.
+		
+	If you want to locate this file at a different location or want to use several files for better,
+	structuring, please use the '<yourextension>.application-context' property at your project.properties file.
+	There you can specify a comma separated list of files where first is tried to find a file per classpath and
+	then per file system.
+
+	
+	If you want to configure beans for your web module please have a look at
+	your web/webroot/WEB-INF/<extname>-web-spring.xml.
+	-->
+	
+	<!--  Example how to override a manager -->
+	<!--
+	<bean id="core.productManager"   class="ngrxocc1.jalo.Ngrxocc1ProductManager" 	init-method="init"	destroy-method="destroy" />
+	-->
+	
+	
+ 	<!--  Example how to configure the class to use for jalo session creation -->
+	<!--
+	<bean id="jalosession"   class="de.hybris.platform.jalo.JaloSessionFactory">
+		<property name="targetClassName" value="ngrxocc1.jalo.Ngrxocc1JaloSession"/>
+	</bean>
+	-->
+
+	
+	<!--  Example how to override an item  -->
+	<!-- 
+	<bean id="de.hybris.platform.jalo.product.Product" class="ngrxocc1.jalo.Ngrxocc1Product" scope="prototype" />		
+ 	-->
+
+	<!--  
+	 Example how to register and use an AOP aspect 
+     Also see http://static.springframework.org/spring/docs/2.5.x/reference/aop.html	
+     -->
+	
+	<!-- 
+	<bean id="ngrxocc1ProfBean" class="ngrxocc1.aop.Ngrxocc1ProfilingAspect"/>
+	<aop:config proxy-target-class="true">
+  		<aop:aspect id="ngrxocc1ProfAspect" ref="ngrxocc1ProfBean" >
+    	  <aop:pointcut id="profiledMethods" 
+	      	expression="execution(* getModificationTime(..))" />  	            
+	   		<aop:around pointcut-ref="profiledMethods" method="profile" />
+  		</aop:aspect>
+	</aop:config>
+	 -->
+
+	
+	<!-- some other examples of a pointcut that matches everything:
+
+    	  <aop:pointcut id="profiledMethods" 
+	      	expression="bean(de.hybris.platform.jalo.user.Customer) &amp;&amp; 
+	      	            !execution(* getPK(..))" />  	            
+	       <aop:pointcut id="profiledMethods" expression="execution(* *(..))" />	
+	  -->
+	
+	
+	<!-- Beans needed for sample code -->
+ 
+	
+	<!-- Sample Converters and Populators -->
+	<bean id="ngrxocc1SampleAddressPopulator" class="ngrxocc1.populators.SampleAddressPopulator" />
+
+	<bean id="ngrxocc1SampleAddressConverter" parent="abstractPopulatingConverter">
+		<property name="targetClass" value="ngrxocc1.data.AddressData" />
+		<property name="populators">
+			<list>
+				<ref bean="ngrxocc1SampleAddressPopulator" />
+			</list>
+		</property>
+	</bean>
+
+	<bean id="ngrxocc1SampleUserPopulator" class="ngrxocc1.populators.SampleUserPopulator">
+		<property name="addressConverter" ref="ngrxocc1SampleAddressConverter" />
+	</bean>
+
+	<bean id="ngrxocc1SampleUserConverter" parent="defaultPopulatingConverter">
+		<property name="targetClass" value="ngrxocc1.data.UserData" />
+		<property name="populators">
+			<list>
+				<ref bean="ngrxocc1SampleUserPopulator" />
+			</list>
+		</property>
+	</bean>
+
+	<bean id="ngrxocc1SampleAddressReversePopulator" class="ngrxocc1.populators.SampleAddressReversePopulator" />
+
+	<bean id="ngrxocc1SampleAddressReverseConverter" parent="abstractPopulatingConverter">
+		<property name="targetClass" value="de.hybris.platform.core.model.user.AddressModel" />
+		<property name="populators">
+			<list>
+				<ref bean="ngrxocc1SampleAddressReversePopulator" />
+			</list>
+		</property>
+	</bean>
+
+	<bean id="ngrxocc1SampleUserReversePopulator" class="ngrxocc1.populators.SampleUserReversePopulator">
+		<constructor-arg name="addressReverseConverter" ref="ngrxocc1SampleAddressReverseConverter" />
+	</bean>
+
+	<!-- Sample Services -->
+	<bean id="ngrxocc1SampleUserService" class="ngrxocc1.services.impl.SampleUserServicesImpl" />
+	
+ 	<!-- Sample facades -->
+	<alias name="ngrxocc1DefaultSampleFacades" alias="ngrxocc1SampleFacades"/>
+	<bean id="ngrxocc1DefaultSampleFacades" class="ngrxocc1.facades.impl.DefaultSampleFacades">
+		<property name="userConverter" ref="ngrxocc1SampleUserConverter" />
+		<property name="userReversePopulator" ref="ngrxocc1SampleUserReversePopulator" />
+		<property name="sampleUserService" ref="ngrxocc1SampleUserService" />
+	</bean>
+</beans>

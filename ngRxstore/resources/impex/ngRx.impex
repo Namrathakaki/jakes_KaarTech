@@ -1,0 +1,12 @@
+UPDATE GenericItem[processor = de.hybris.platform.commerceservices.impex.impl.ConfigPropertyImportProcessor]; pk[unique = true]
+
+INSERT_UPDATE CMSParagraphComponent; uid[unique=true]; name; catalogVersion(catalog(id),version); content[lang=en]; visible
+                                   ; JakesCustomParagraph ; "Custom Paragraph Component" ; jakesContentCatalog:Online ; "This is a custom paragraph created via Impex" ; true
+
+
+INSERT_UPDATE ContentSlot; uid[unique=true]; catalogVersion(catalog(id),version); cmsComponents(uid,catalogVersion(catalog(id),version))
+                         ; Section2B ; jakesContentCatalog:Online ; JakesCustomParagraph:jakesContentCatalog:Online
+
+
+INSERT_UPDATE ContentSlotForPage; uid[unique=true]; page(uid,catalogVersion(catalog(id),version)); position; catalogVersion(catalog(id),version); contentSlot(uid,catalogVersion(catalog(id),version))
+                                ; contact-section2b ; contactUs:jakesContentCatalog:Online ; Section2B ; jakesContentCatalog:Online ; Section2B:jakesContentCatalog:Online

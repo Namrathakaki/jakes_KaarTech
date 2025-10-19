@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!--
+ Copyright (c) 2020 SAP SE or an SAP affiliate company. All rights reserved.
+--><extensioninfo xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="extensioninfo.xsd">
+           
+    
+    <extension abstractclassprefix="Generated" classprefix="Ngrxocc1" managername="Ngrxocc1Manager" managersuperclass="de.hybris.platform.jalo.extension.Extension" name="ngrxocc1" usemaven="false">
+                               
+      
+        
+        <requires-extension name="webservicescommons"/>
+        <requires-extension name="ngRxfacades"/>
+                         
+       
+      
+        
+        <coremodule generated="true" manager="ngrxocc1.jalo.Ngrxocc1Manager" packageroot="ngrxocc1"/>
+                      
+        
+        <webmodule jspcompile="false" webroot="/ngrxocc1"/>
+                					
+		
+        
+        	
+
+   
+    
+    </extension>
+              
+
+
+</extensioninfo>
